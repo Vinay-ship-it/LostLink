@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — LostLink</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <span class="logo-icon" style="width:28px;height:28px;font-size:14px"><i class="fa-solid fa-link"></i></span>
+      <span class="logo-text" style="font-size:18px">Lost<span class="accent">Link</span></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a class="sidebar-item active" id="nav-overview" onclick="showTab('overview')">
+        <span class="sidebar-item-icon">⬡</span> Overview
+      </a>
+
+      <div class="sidebar-section">My Activity</div>
+      <a class="sidebar-item" id="nav-my-items" onclick="showTab('my-items')">
+        <span class="sidebar-item-icon">📋</span> My Reports
+      </a>
+      <a class="sidebar-item" id="nav-my-claims" onclick="showTab('my-claims')">
+        <span class="sidebar-item-icon">🤝</span> My Claims
+      </a>
+      <a class="sidebar-item" id="nav-incoming" onclick="showTab('incoming')">
+        <span class="sidebar-item-icon">📩</span> Incoming Claims
+        <span class="sidebar-badge hidden" id="incomingBadge">0</span>
+      </a>
+
+      <div class="sidebar-section">Analytics</div>
+      <a class="sidebar-item" id="nav-analytics" onclick="showTab('analytics')">
+        <span class="sidebar-item-icon">📊</span> Analytics
+      </a>
+      <a class="sidebar-item" id="nav-notifications" onclick="showTab('notifications')">
+        <span class="sidebar-item-icon">🔔</span> Notifications
+        <span class="sidebar-badge hidden" id="sidebarNotifBadge">0</span>
+      </a>
+
+      <div class="sidebar-section" style="margin-top:auto"></div>
+      <a href="browse.html" class="sidebar-item">
+        <span class="sidebar-item-icon">🔍</span> Browse Items
+      </a>
+      <a href="report.html" class="sidebar-item">
+        <span class="sidebar-item-icon">➕</span> Report Item
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill" id="sidebarUser" onclick="editProfile()">
+        <div class="user-avatar" id="sidebarAvatar">?</div>
+        <div class="user-pill-info">
+          <div class="user-pill-name" id="sidebarName">Guest</div>
+          <div class="user-pill-reg" id="sidebarReg">Not set up</div>
+        </div>
+        <i class="fa-solid fa-pen" style="font-size:11px;color:var(--muted);margin-left:auto"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────── -->
+  <div class="main-area">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn-icon" id="sidebarToggle" style="display:none" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+        <span class="badge badge-green" style="font-size:10px"><span class="pulse-dot" style="width:5px;height:5px;margin-right:4px"></span>Live</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-ghost-sm" onclick="runMatchingEngine();refreshDash();showToast('Matching engine refreshed!','success')">
+          <i class="fa-solid fa-rotate-right"></i> Refresh
+        </button>
+        <a href="report.html" class="btn-primary" style="padding:7px 16px;font-size:13px">
+          + Report
+        </a>
+      </div>
+    </div>
+
+    <div class="page-content" id="pageContent">
+      <!-- Loaded by JS tabs -->
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+// ─── State ───────────────────────────────────────────────────
+let activeTab = 'overview';
+
+// ─── On Load ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const user = getUser();
+  if (!user) {
+    showProfileSetup(null);
+    setTimeout(() => refreshDash(), 500);
+  } else {
+    refreshDash();
+  }
+
+  // Handle #notifications anchor
+  if (location.hash === '#notifications') showTab('notifications');
+
+  // Mobile sidebar
+  if (window.innerWidth < 768) {
+    document.getElementById('sidebarToggle').style.display = 'flex';
+  }
+});
+
+function refreshDash() {
+  runMatchingEngine();
+  const user = getUser();
+
+  // Update sidebar user pill
+  if (user) {
+    document.getElementById('sidebarAvatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('sidebarName').textContent   = user.name;
+    document.getElementById('sidebarReg').textContent    = user.reg;
+  }
+
+  // Incoming claims badge
+  const incoming = user ? getClaimsOnMyItems(user.id).filter(c => c.status === 'pending') : [];
+  const incBadge = document.getElementById('incomingBadge');
+  if (incoming.length > 0) {
+    incBadge.textContent = incoming.length;
+    incBadge.classList.remove('hidden');
+  } else {
+    incBadge.classList.add('hidden');
+  }
+
+  // Notification badge in sidebar
+  const unread = getUnreadCount();
+  const nb = document.getElementById('sidebarNotifBadge');
+  if (unread > 0) { nb.textContent = unread; nb.classList.remove('hidden'); }
+  else nb.classList.add('hidden');
+
+  showTab(activeTab);
+}
+
+// ─── Tab Router ──────────────────────────────────────────────
+function showTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('nav-' + tab);
+  if (el) el.classList.add('active');
+
+  const titles = {
+    'overview': 'Dashboard Overview',
+    'my-items': 'My Reports',
+    'my-claims': 'My Claims',
+    'incoming': 'Incoming Claims',
+    'analytics': 'Analytics',
+    'notifications': 'Notifications',
+  };
+  document.getElementById('topbarTitle').textContent = titles[tab] || 'Dashboard';
+
+  const content = document.getElementById('pageContent');
+  switch (tab) {
+    case 'overview':      content.innerHTML = buildOverview();    initOverviewCharts(); break;
+    case 'my-items':      content.innerHTML = buildMyItems();     break;
+    case 'my-claims':     content.innerHTML = buildMyClaims();    break;
+    case 'incoming':      content.innerHTML = buildIncoming();    break;
+    case 'analytics':     content.innerHTML = buildAnalytics();   initAnalyticsCharts(); break;
+    case 'notifications': content.innerHTML = buildNotifications(); break;
+  }
+}
+
+// ─── Overview ────────────────────────────────────────────────
+function buildOverview() {
+  const user   = getUser();
+  const stats  = getStats();
+  const items  = getItems();
+  const myItems = user ? items.filter(i => i.reporterId === user.id) : [];
+  const matchedItems = myItems.filter(i => i.matched);
+  const incoming = user ? getClaimsOnMyItems(user.id) : [];
+  const myClaims = user ? getClaimsByUser(user.id) : [];
+
+  // Resolution rate for the ring
+  const resolveRate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
+
+  const circumference = 2 * Math.PI * 42;
+  const dashOffset = circumference - (resolveRate / 100) * circumference;
+
+  return `
+  <!-- Stats row -->
+  <div class="dash-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-value" style="color:var(--text)">${myItems.length}</div>
+      <div class="stat-label">My Reports</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔗</div>
+      <div class="stat-value" style="color:var(--accent)">${matchedItems.length}</div>
+      <div class="stat-label">My Matches</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🤝</div>
+      <div class="stat-value" style="color:var(--purple)">${incoming.filter(c=>c.status==='pending').length}</div>
+      <div class="stat-label">Pending Claims</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value" style="color:var(--green)">${stats.resolved}</div>
+      <div class="stat-label">Campus Resolved</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+    <!-- Resolution Ring -->
+    <div class="score-ring-wrap">
+      <svg width="96" height="96" class="score-ring-svg">
+        <circle cx="48" cy="48" r="42" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="8"/>
+        <circle cx="48" cy="48" r="42" fill="none" stroke="var(--accent)" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"
+          style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)"/>
+        <text x="48" y="53" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)" font-family="var(--mono)">${resolveRate}%</text>
+      </svg>
+      <div class="score-ring-info">
+        <div class="score-ring-val" style="color:var(--accent)">${resolveRate}%</div>
+        <div class="score-ring-label">Resolution Rate</div>
+        <div class="score-ring-desc">${stats.resolved} of ${stats.total} total campus reports have been resolved.</div>
+      </div>
+    </div>
+
+    <!-- Campus Stats mini -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text)">Campus Overview</div>
+      ${[
+        ['Total Reports', stats.total, 'var(--text)'],
+        ['Currently Lost', stats.lost, 'var(--red)'],
+        ['Found Items', stats.found, 'var(--green)'],
+        ['Matched Pairs', stats.matched, 'var(--accent)'],
+      ].map(([l,v,c]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:13px;color:var(--muted2)">${l}</span>
+          <span style="font-size:14px;font-weight:700;color:${c};font-family:var(--mono)">${v}</span>
+        </div>
+        <div style="height:3px;background:var(--border);border-radius:2px;margin-bottom:8px;overflow:hidden">
+          <div style="height:100%;width:${stats.total>0?Math.round((v/stats.total)*100):0}%;background:${c};border-radius:2px;transition:width 1s ease"></div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+
+  <!-- Mini weekly chart -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="chart-title">7-Day Activity</div>
+      <span class="badge badge-orange" style="font-size:10px">This Week</span>
+    </div>
+    <div style="height:140px"><canvas id="weekChart"></canvas></div>
+  </div>
+
+  <!-- Match Alerts -->
+  ${matchedItems.length > 0 ? `
+  <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);border-radius:var(--r-lg);padding:18px;margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:14px">
+      <span>🔗</span> Match Alerts (${matchedItems.length})
+    </div>
+    ${matchedItems.slice(0,3).map(item => {
+      const match = getItemById(item.matchId);
+      return `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface);border-radius:var(--r);margin-bottom:8px">
+        <span style="font-size:20px">${getCategoryIcon(item.category)}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${item.name} <span style="color:var(--muted2);font-weight:400">↔</span> ${match ? match.name : 'Unknown'}</div>
+          <div style="font-size:11.5px;color:var(--muted2)">Confidence: <strong style="color:var(--accent)">${item.matchScore}%</strong> · ${timeAgo(item.timestamp)}</div>
+        </div>
+        <a href="browse.html" class="btn-ghost-sm">View →</a>
+      </div>`;
+    }).join('')}
+  </div>` : ''}
+
+  <!-- Recent Activity -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px">
+    <div style="font-size:14px;font-weight:700;margin-bottom:14px">Recent Activity</div>
+    ${buildActivityFeed()}
+  </div>`;
+}
+
+function buildActivityFeed() {
+  const items = getItems().sort((a,b) => b.timestamp - a.timestamp).slice(0,8);
+  if (!items.length) return '<div style="text-align:center;padding:24px;color:var(--muted)">No activity yet.</div>';
+  return items.map(item => `
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${item.type==='lost'?'var(--lost-bg)':'var(--found-bg)'}">
+        ${item.type === 'lost' ? '🔴' : '🟢'}
+      </div>
+      <div class="activity-body">
+        <div class="activity-title">${item.type === 'lost' ? 'Lost' : 'Found'}: ${item.name}</div>
+        <div class="activity-meta">
+          ${item.location} · ${timeAgo(item.timestamp)}
+          ${item.matched ? ' · <span style="color:var(--accent);font-weight:600">🔗 Match Found</span>' : ''}
+        </div>
+      </div>
+      <span class="type-badge ${item.type}" style="font-size:10px;flex-shrink:0">${item.category}</span>
+    </div>
+  `).join('');
+}
+
+function initOverviewCharts() {
+  const ctx = document.getElementById('weekChart');
+  if (!ctx) return;
+  const items = getItems();
+  const days = Array.from({length:7},(_,i)=>{
+    const d = new Date(); d.setDate(d.getDate()-6+i);
+    return d.toLocaleDateString('en-IN',{weekday:'short'});
+  });
+  const counts = Array.from({length:7},(_,i)=>{
+    const start = new Date(); start.setDate(start.getDate()-6+i); start.setHours(0,0,0,0);
+    const end   = new Date(start); end.setHours(23,59,59,999);
+    return items.filter(it => it.timestamp >= start.getTime() && it.timestamp <= end.getTime()).length;
+  });
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: days,
+      datasets: [{
+        label: 'Reports',
+        data: counts,
+        backgroundColor: 'rgba(245,166,35,.35)',
+        borderColor: 'rgba(245,166,35,.8)',
+        borderWidth: 1.5,
+        borderRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5e6a88', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5e6a88', font: { size: 11 }, stepSize: 1 }, beginAtZero: true },
+      }
+    }
+  });
+}
+
+// ─── My Items ────────────────────────────────────────────────
+function buildMyItems() {
+  const user = getUser();
+  const items = user ? getItems().filter(i => i.reporterId === user.id) : getItems().slice(0,5);
+
+  if (!items.length) return `
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No reports yet</div>
+      <div class="empty-desc">Items you report will appear here.</div>
+      <a href="report.html" class="btn-primary">Report Your First Item</a>
+    </div>`;
+
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:14px;color:var(--muted2)">${items.length} item${items.length!==1?'s':''} reported</div>
+      <a href="report.html" class="btn-primary" style="padding:8px 16px;font-size:13px">+ New Report</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>Type</th><th>Status</th><th>Match</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.sort((a,b)=>b.timestamp-a.timestamp).map(item => `
+          <tr>
+            <td>
+              <div class="item-name-cell">
+                <div class="item-thumb">${getCategoryIcon(item.category)}</div>
+                <div>
+                  <div style="font-weight:600">${item.name}</div>
+                  <div style="font-size:11.5px;color:var(--muted2)">${item.location}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="type-badge ${item.type}">${item.type}</span></td>
+            <td>
+              <span style="font-size:12px;font-weight:600;color:${statusColor(item.status || 'active')}">
+                ● ${statusLabel(item.status || 'active')}
+              </span>
+            </td>
+            <td>
+              ${item.matched
+                ? `<span class="match-badge">🔗 ${item.matchScore}%</span>`
+                : `<span style="font-size:12px;color:var(--muted)">—</span>`}
+            </td>
+            <td style="font-size:12.5px;color:var(--muted2)">${timeAgo(item.timestamp)}</td>
+            <td>
+              <div style="display:flex;gap:5px">
+                ${item.status === 'active' || !item.status ? `
+                  <button class="btn-ghost-sm" onclick="markItemResolved('${item.id}')">✓ Resolve</button>
+                ` : `<span style="font-size:12px;color:var(--muted)">Closed</span>`}
+                <button class="btn-ghost-sm" onclick="deleteMyItem('${item.id}')" style="color:var(--red)">✕</button>
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+window.markItemResolved = function(id) {
+  updateItem(id, { status: 'resolved', matched: false });
+  addNotification({ type:'resolve', title:'Item Resolved', message:`You marked an item as resolved.`, icon:'✅', itemId:id });
+  showToast('Item marked as resolved!', 'success');
+  showTab('my-items');
+};
+
+window.deleteMyItem = function(id) {
+  if (!confirm('Delete this report? This cannot be undone.')) return;
+  deleteItem(id);
+  showToast('Report deleted.', 'info');
+  showTab('my-items');
+};
+
+// ─── My Claims ───────────────────────────────────────────────
+function buildMyClaims() {
+  const user = getUser();
+  const claims = user ? getClaimsByUser(user.id) : [];
+
+  if (!claims.length) return `
+    <div class="empty-state">
+      <div class="empty-icon">🤝</div>
+      <div class="empty-title">No claims submitted</div>
+      <div class="empty-desc">When you submit a claim on a found item, it will show here.</div>
+      <a href="browse.html" class="btn-primary">Browse Items</a>
+    </div>`;
+
+  return `
+    <div style="margin-bottom:18px;font-size:14px;color:var(--muted2)">${claims.length} claim${claims.length!==1?'s':''}</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${claims.sort((a,b)=>b.timestamp-a.timestamp).map(c => {
+        const item = getItemById(c.itemId);
+        const statusColors = { pending:'var(--amber)', approved:'var(--green)', rejected:'var(--red)', resolved:'var(--cyan)' };
+        return `
+        <div class="claim-card">
+          <div class="claim-card-icon">${getCategoryIcon(c.itemCategory || 'Other')}</div>
+          <div class="claim-card-body">
+            <div class="claim-card-title">${c.itemName}</div>
+            <div class="claim-card-meta">
+              Submitted ${timeAgo(c.timestamp)}
+              ${item ? ` · ${item.location}` : ' · (item deleted)'}
+            </div>
+            <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div style="padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);color:${statusColors[c.status]}">
+                ● ${c.status.charAt(0).toUpperCase()+c.status.slice(1)}
+              </div>
+              ${c.status === 'approved' ? '<span style="font-size:12.5px;color:var(--green)">🎉 Approved! Visit LostLink desk to collect.</span>' : ''}
+              ${c.status === 'rejected' ? '<span style="font-size:12.5px;color:var(--red)">Unfortunately, this claim was rejected.</span>' : ''}
+              ${c.status === 'pending'  ? '<span style="font-size:12.5px;color:var(--muted2)">Waiting for the reporter to review.</span>' : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ─── Incoming Claims ─────────────────────────────────────────
+function buildIncoming() {
+  const user = getUser();
+  const claims = user ? getClaimsOnMyItems(user.id) : [];
+
+  if (!claims.length) return `
+    <div class="empty-state">
+      <div class="empty-icon">📩</div>
+      <div class="empty-title">No incoming claims</div>
+      <div class="empty-desc">When someone claims an item you reported, it will appear here for review.</div>
+    </div>`;
+
+  return `
+    <div style="margin-bottom:18px;font-size:14px;color:var(--muted2)">${claims.length} claim${claims.length!==1?'s':''} on your items</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${claims.sort((a,b)=>b.timestamp-a.timestamp).map(c => {
+        const statusColors = { pending:'var(--amber)', approved:'var(--green)', rejected:'var(--red)' };
+        return `
+        <div class="claim-card">
+          <div class="claim-card-icon">${getCategoryIcon(c.itemCategory||'Other')}</div>
+          <div class="claim-card-body" style="flex:1">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <div>
+                <div class="claim-card-title">${c.claimantName} <span style="color:var(--muted2);font-weight:400;font-size:12px">(${c.claimantReg})</span></div>
+                <div class="claim-card-meta">Claims: <strong style="color:var(--text)">${c.itemName}</strong> · ${timeAgo(c.timestamp)}</div>
+              </div>
+              <span style="padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.05);color:${statusColors[c.status]||'var(--muted)'}">
+                ● ${c.status}
+              </span>
+            </div>
+            <div style="margin:10px 0;padding:10px;background:var(--bg2);border-radius:var(--r);font-size:13px;color:var(--muted2);line-height:1.6">
+              <span style="font-weight:600;color:var(--text)">Their proof: </span>${c.proof}
+            </div>
+            <div style="font-size:12.5px;color:var(--muted2)">Contact: <strong style="color:var(--text)">${c.contact}</strong></div>
+            ${c.status === 'pending' ? `
+            <div class="claim-card-actions">
+              <button class="btn-approve" onclick="_approveClaim('${c.id}')">✓ Approve &amp; Schedule Pickup</button>
+              <button class="btn-reject"  onclick="_rejectClaim('${c.id}')">✕ Reject</button>
+            </div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+window._approveClaim = function(cid) {
+  const claim = getClaimById(cid);
+  if (!claim) return;
+  updateClaim(cid, { status: 'approved' });
+  // Mark item as resolved
+  updateItem(claim.itemId, { status: 'resolved' });
+  // Reject all other claims for same item
+  getClaims().filter(c => c.itemId === claim.itemId && c.id !== cid).forEach(c => updateClaim(c.id, { status: 'rejected' }));
+  addNotification({ type:'approve', title:'Claim Approved', message:`You approved ${claim.claimantName}'s claim for "${claim.itemName}". Visit the LostLink desk to complete the exchange.`, icon:'✅', itemId: claim.itemId });
+  showToast(`Claim approved! Ask ${claim.claimantName.split(' ')[0]} to visit the LostLink desk.`, 'success');
+  showTab('incoming');
+};
+
+window._rejectClaim = function(cid) {
+  const claim = getClaimById(cid);
+  if (!claim) return;
+  updateClaim(cid, { status: 'rejected' });
+  updateItem(claim.itemId, { status: 'active' });
+  addNotification({ type:'reject', title:'Claim Rejected', message:`You rejected ${claim.claimantName}'s claim for "${claim.itemName}".`, icon:'❌', itemId: claim.itemId });
+  showToast('Claim rejected.', 'info');
+  showTab('incoming');
+};
+
+// ─── Analytics ───────────────────────────────────────────────
+function buildAnalytics() {
+  const stats = getStats();
+  return `
+    <div class="dash-stats" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value">${stats.total}</div>
+        <div class="stat-label">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-value" style="color:var(--red)">${stats.lost}</div>
+        <div class="stat-label">Currently Lost</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🟢</div>
+        <div class="stat-value" style="color:var(--green)">${stats.found}</div>
+        <div class="stat-label">Currently Found</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔗</div>
+        <div class="stat-value" style="color:var(--accent)">${stats.matched}</div>
+        <div class="stat-label">Matched Pairs</div>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Weekly Trend</div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">By Category</div>
+        <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="chart-card">
+        <div class="chart-title">Lost vs Found</div>
+        <div style="height:160px"><canvas id="typeChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top Locations</div>
+        <div id="locationList" style="margin-top:8px"></div>
+      </div>
+    </div>`;
+}
+
+function initAnalyticsCharts() {
+  const items = getItems();
+  const chartOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#8a96b0', font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5e6a88', font: { size: 11 } } },
+      y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5e6a88', font: { size: 11 }, stepSize: 1 }, beginAtZero: true },
+    }
+  };
+
+  // Trend
+  const tCtx = document.getElementById('trendChart');
+  if (tCtx) {
+    const days = Array.from({length:7},(_,i)=>{ const d=new Date();d.setDate(d.getDate()-6+i);return d.toLocaleDateString('en-IN',{weekday:'short'}); });
+    const lostD  = Array.from({length:7},(_,i)=>{ const s=new Date();s.setDate(s.getDate()-6+i);s.setHours(0,0,0,0);const e=new Date(s);e.setHours(23,59,59,999);return items.filter(it=>it.type==='lost'&&it.timestamp>=s.getTime()&&it.timestamp<=e.getTime()).length; });
+    const foundD = Array.from({length:7},(_,i)=>{ const s=new Date();s.setDate(s.getDate()-6+i);s.setHours(0,0,0,0);const e=new Date(s);e.setHours(23,59,59,999);return items.filter(it=>it.type==='found'&&it.timestamp>=s.getTime()&&it.timestamp<=e.getTime()).length; });
+    new Chart(tCtx, {
+      type:'line',
+      data:{ labels:days, datasets:[
+        { label:'Lost', data:lostD, borderColor:'var(--red)', backgroundColor:'rgba(248,113,113,.1)', tension:.4, fill:true },
+        { label:'Found', data:foundD, borderColor:'var(--green)', backgroundColor:'rgba(16,185,129,.1)', tension:.4, fill:true },
+      ]},
+      options:{ ...chartOpts, plugins:{ legend:{ labels:{ color:'#8a96b0', font:{size:11} } } } },
+    });
+  }
+
+  // Category donut
+  const cCtx = document.getElementById('catChart');
+  if (cCtx) {
+    const cats = ['Electronics','ID/Cards','Keys','Clothing','Bags','Books','Accessories','Other'];
+    const counts = cats.map(c => items.filter(i=>i.category===c).length);
+    const colors = ['#00d4ff','#a78bfa','#f5a623','#10b981','#f472b6','#fbbf24','#60a5fa','#9ca3af'];
+    new Chart(cCtx, {
+      type:'doughnut',
+      data:{ labels:cats, datasets:[{ data:counts, backgroundColor:colors.map(c=>c+'40'), borderColor:colors, borderWidth:2 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ color:'#8a96b0', font:{size:10}, boxWidth:12 } } } },
+    });
+  }
+
+  // Type bar
+  const tpCtx = document.getElementById('typeChart');
+  if (tpCtx) {
+    new Chart(tpCtx, {
+      type:'bar',
+      data:{ labels:['Lost','Found','Matched','Resolved'],
+        datasets:[{ data:[getStats().lost,getStats().found,getStats().matched,getStats().resolved], backgroundColor:['rgba(248,113,113,.4)','rgba(16,185,129,.4)','rgba(245,166,35,.4)','rgba(0,212,255,.4)'], borderColor:['var(--red)','var(--green)','var(--accent)','var(--cyan)'], borderWidth:1.5, borderRadius:6 }]
+      },
+      options:{ ...chartOpts, plugins:{ legend:{ display:false } } },
+    });
+  }
+
+  // Top locations
+  const locEl = document.getElementById('locationList');
+  if (locEl) {
+    const locCount = {};
+    items.forEach(i => { locCount[i.location] = (locCount[i.location]||0)+1; });
+    const sorted = Object.entries(locCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const max = sorted[0]?.[1] || 1;
+    locEl.innerHTML = sorted.map(([loc,cnt]) => `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px">${loc}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--accent);font-family:var(--mono)">${cnt}</span>
+        </div>
+        <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${Math.round((cnt/max)*100)}%;background:var(--grad);border-radius:2px;transition:width 1s"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ─── Notifications ───────────────────────────────────────────
+function buildNotifications() {
+  const notifs = getNotifications();
+  const nb = document.getElementById('sidebarNotifBadge');
+  if (nb) nb.classList.add('hidden');
+
+  const typeColors = { match:'rgba(245,166,35,.12)', claim:'rgba(167,139,250,.12)', approve:'rgba(16,185,129,.12)', reject:'rgba(248,113,113,.12)', resolve:'rgba(0,212,255,.12)' };
+
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:14px;font-weight:700">${notifs.filter(n=>!n.read).length} unread</div>
+      ${notifs.length ? `<button class="btn-ghost-sm" onclick="markAllRead();showTab('notifications')">Mark all read</button>` : ''}
+    </div>
+    ${!notifs.length ? `
+      <div class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <div class="empty-title">No notifications</div>
+        <div class="empty-desc">You'll get alerts here when matches are found or claims are submitted.</div>
+      </div>` :
+      `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden">
+        ${notifs.map(n => `
+          <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}');this.classList.remove('unread')">
+            <div class="notif-icon-wrap" style="background:${typeColors[n.type]||'rgba(255,255,255,.06)'}">
+              <span style="font-size:16px">${n.icon||'🔔'}</span>
+            </div>
+            <div class="notif-body">
+              <div class="notif-title">${n.title}</div>
+              <div class="notif-msg">${n.message}</div>
+              <div class="notif-time">${timeAgo(n.timestamp)}</div>
+            </div>
+            ${!n.read ? '<div class="unread-dot"></div>' : ''}
+          </div>
+        `).join('')}
+      </div>`
+    }`;
+}
+
+// ─── Profile edit ─────────────────────────────────────────────
+window.editProfile = function() {
+  const user = getUser();
+  if (!user) { showProfileSetup(); return; }
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `
+    <div class="modal animate-modalIn" style="max-width:420px">
+      <div class="modal-hdr">
+        <span class="modal-title">Edit Profile</span>
+        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input id="ep_name" class="form-input" value="${user.name}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Registration Number</label>
+        <input id="ep_reg" class="form-input" value="${user.reg}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email / Phone</label>
+        <input id="ep_contact" class="form-input" value="${user.contact||''}"/>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-primary flex-1" onclick="_saveEdit()">Save Changes</button>
+        <button class="btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+};
+
+window._saveEdit = function() {
+  const user = getUser();
+  saveUser({ ...user, name: document.getElementById('ep_name').value.trim(), reg: document.getElementById('ep_reg').value.trim(), contact: document.getElementById('ep_contact').value.trim() });
+  document.querySelector('.modal-overlay')?.remove();
+  showToast('Profile updated!', 'success');
+  refreshDash();
+};
+</script>
+</body>
+</html>

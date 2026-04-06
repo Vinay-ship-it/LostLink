@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>LostLink — VIT Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-icon"><i class="fa-solid fa-link"></i></span>
+    <span class="logo-text">Lost<span class="accent">Link</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="browse.html">Browse</a></li>
+    <li><a href="report.html">Report</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="claims.html">My Claims</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="notif-btn" onclick="window.location.href='dashboard.html#notifications'" title="Notifications">
+      <i class="fa-regular fa-bell"></i>
+      <span id="notifBadge">0</span>
+    </button>
+    <div id="navProfile" style="display:none" onclick="window.location.href='dashboard.html'">
+      <div class="nav-avatar" id="navInitials">VA</div>
+      <span id="navName">You</span>
+    </div>
+    <div id="navLogin" style="display:none">
+      <button class="btn-ghost" onclick="showProfileSetup()">Sign In</button>
+    </div>
+    <a href="report.html" class="nav-cta" id="navCta">+ Report Item</a>
+    <div class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="orb orb-orange" style="top:-10%;left:-8%"></div>
+  <div class="orb orb-cyan" style="bottom:-5%;right:-6%"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge animate-fadeUp d1">
+      <span class="pulse-dot"></span>
+      Live Campus Feed · VIT Vellore
+    </div>
+
+    <h1 class="hero-title animate-fadeUp d2">
+      Nothing Stays
+      <span class="accent">Lost Forever.</span>
+    </h1>
+
+    <p class="hero-sub animate-fadeUp d3">
+      VIT's smartest lost &amp; found network. Report, match, and reclaim — powered by intelligent item matching and a real campus exchange desk.
+    </p>
+
+    <div class="hero-btns animate-fadeUp d3">
+      <a href="report.html" class="btn-primary large">
+        <i class="fa-solid fa-plus"></i> Report an Item
+      </a>
+      <a href="browse.html" class="btn-outline large">
+        Browse All Items →
+      </a>
+    </div>
+
+    <!-- Mini mockup preview -->
+    <div class="hero-mockup animate-fadeUp d4">
+      <div class="mockup-bar">
+        <div class="mockup-dot" style="background:#ff5f57"></div>
+        <div class="mockup-dot" style="background:#febc2e"></div>
+        <div class="mockup-dot" style="background:#28c840"></div>
+        <span class="mockup-url">lostlink.vit.ac.in/dashboard</span>
+        <span class="live-badge" style="margin-left:auto;font-size:10px"><span class="pulse-dot" style="width:5px;height:5px"></span> Live</span>
+      </div>
+      <div class="mockup-grid" id="heroMockup">
+        <div class="mockup-cell">
+          <div class="mockup-val" id="mLost" style="color:var(--red)">—</div>
+          <div class="mockup-lbl">Items Lost</div>
+        </div>
+        <div class="mockup-cell">
+          <div class="mockup-val" id="mFound" style="color:var(--green)">—</div>
+          <div class="mockup-lbl">Items Found</div>
+        </div>
+        <div class="mockup-cell">
+          <div class="mockup-val" id="mMatched" style="color:var(--accent)">—</div>
+          <div class="mockup-lbl">Matched</div>
+        </div>
+        <div class="mockup-cell">
+          <div class="mockup-val" id="mResolved" style="color:var(--cyan)">—</div>
+          <div class="mockup-lbl">Resolved</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;height:5px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden">
+        <div id="heroProgress" style="height:100%;background:var(--grad);border-radius:3px;transition:width 1.4s cubic-bezier(.22,1,.36,1)"></div>
+      </div>
+    </div>
+
+    <!-- Floating item cards -->
+    <div class="float-cards animate-fadeUp d4">
+      <div class="float-card">
+        <span class="float-card-icon">📱</span>
+        <div class="float-card-info">
+          <div class="fc-name">iPhone 14 Pro</div>
+          <div class="fc-time">🔴 Lost · 2m ago</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <span class="float-card-icon">🪪</span>
+        <div class="float-card-info">
+          <div class="fc-name">Student ID</div>
+          <div class="fc-time">🟢 Found · 11m ago</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <span class="float-card-icon">🔗</span>
+        <div class="float-card-info">
+          <div class="fc-name">Keys Bundle</div>
+          <div class="fc-time">✨ Match Found</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BAR ──────────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-bar-item">
+      <div class="stat-bar-num"><span id="statLost">0</span></div>
+      <div class="stat-bar-lbl">Items Lost</div>
+    </div>
+    <div class="stat-bar-item">
+      <div class="stat-bar-num"><span id="statFound">0</span></div>
+      <div class="stat-bar-lbl">Items Found</div>
+    </div>
+    <div class="stat-bar-item">
+      <div class="stat-bar-num accent"><span id="statMatched">0</span></div>
+      <div class="stat-bar-lbl">Smart Matches</div>
+    </div>
+    <div class="stat-bar-item">
+      <div class="stat-bar-num"><span id="statResolved">0</span></div>
+      <div class="stat-bar-lbl">Reunited</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOT FEED ───────────────────────────────────────────── -->
+<section class="hot-section">
+  <div class="hot-section-inner">
+    <div class="feed-hdr">
+      <div class="feed-hdr-left">
+        <span style="font-size:22px">🔥</span>
+        <span class="feed-title">Hot Items Feed</span>
+        <span class="live-badge"><span class="pulse-dot" style="width:5px;height:5px"></span> Live</span>
+      </div>
+      <a href="browse.html" class="view-all">View All →</a>
+    </div>
+    <div class="hot-grid" id="hotGrid">
+      <!-- Populated by JS -->
+    </div>
+    <div id="hotEmpty" class="empty-state hidden">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No items yet</div>
+      <div class="empty-desc">Be the first to report a lost or found item on campus.</div>
+      <a href="report.html" class="btn-primary">Report First Item</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ───────────────────────────────────────── -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-hdr">
+      <div class="section-tag">How It Works</div>
+      <h2 class="section-title">From report to <span class="accent-grad">reunion</span> in 4 steps</h2>
+      <p class="section-sub">Our smart system does the heavy lifting — you just need to report and wait for a match.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num-bg">01</div>
+        <div class="step-num">01</div>
+        <div class="step-title">Report Online</div>
+        <div class="step-desc">Submit details, location, and an optional photo through our quick form. Mark it urgent if needed.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">02</div>
+        <div class="step-num">02</div>
+        <div class="step-title">Smart Matching</div>
+        <div class="step-desc">Our engine scans every report using keyword, category, and location analysis to find the highest-confidence matches.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">03</div>
+        <div class="step-num">03</div>
+        <div class="step-title">Claim &amp; Connect</div>
+        <div class="step-desc">Found a match? Submit a claim request with proof. The reporter reviews and approves it from their dashboard.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">04</div>
+        <div class="step-num">04</div>
+        <div class="step-title">Secure Exchange</div>
+        <div class="step-desc">All exchanges happen safely and verifiably at the physical LostLink desk. Items are verified before handover.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ───────────────────────────────────────────── -->
+<section class="section" style="background:var(--bg2);border-top:1px solid var(--border);padding-top:80px;padding-bottom:80px">
+  <div class="section-inner">
+    <div class="section-hdr">
+      <div class="section-tag">Features</div>
+      <h2 class="section-title">Built smarter than a <span class="accent-grad">notice board</span></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(245,166,35,.3)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Intelligent Matching Engine</div>
+        <div class="feature-desc">Multi-signal algorithm scores every item pair using keywords, category, location, and recency. No more manual searching.</div>
+      </div>
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(0,212,255,.25)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Personal Dashboard</div>
+        <div class="feature-desc">Track all your reports, incoming claims, and match alerts from one clean interface with real-time analytics.</div>
+      </div>
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(167,139,250,.25)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">🤝</div>
+        <div class="feature-title">Claim Request Flow</div>
+        <div class="feature-desc">Structured claim process — submit proof, reporter reviews, approve or reject. Transparent status at every step.</div>
+      </div>
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(248,113,113,.25)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">🚨</div>
+        <div class="feature-title">Urgency Tagging</div>
+        <div class="feature-desc">Mark time-sensitive items as urgent. Urgent reports get priority visibility in feeds and search results.</div>
+      </div>
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(16,185,129,.25)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">🔔</div>
+        <div class="feature-title">Live Notifications</div>
+        <div class="feature-desc">Get instant in-app alerts when a match is found for your item, or when someone submits or updates a claim.</div>
+      </div>
+      <div class="feature-card" onmouseenter="this.style.borderColor='rgba(251,191,36,.25)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div class="feature-icon">🏛️</div>
+        <div class="feature-title">Secure Desk Exchange</div>
+        <div class="feature-desc">Every item handover is done physically at the LostLink desk with identity verification. No direct stranger contact needed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ─────────────────────────────────────────── -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-hdr">
+      <h2 class="section-title">Browse by <span class="accent-grad">Category</span></h2>
+    </div>
+    <div class="cat-grid">
+      <a href="browse.html?cat=Electronics" class="cat-card"><span class="cat-card-icon">💻</span>Electronics</a>
+      <a href="browse.html?cat=ID/Cards"    class="cat-card"><span class="cat-card-icon">🪪</span>ID / Cards</a>
+      <a href="browse.html?cat=Keys"        class="cat-card"><span class="cat-card-icon">🔑</span>Keys</a>
+      <a href="browse.html?cat=Clothing"    class="cat-card"><span class="cat-card-icon">👕</span>Clothing</a>
+      <a href="browse.html?cat=Bags"        class="cat-card"><span class="cat-card-icon">🎒</span>Bags</a>
+      <a href="browse.html?cat=Books"       class="cat-card"><span class="cat-card-icon">📚</span>Books</a>
+      <a href="browse.html?cat=Accessories" class="cat-card"><span class="cat-card-icon">⌚</span>Accessories</a>
+      <a href="browse.html?cat=Sports"      class="cat-card"><span class="cat-card-icon">⚽</span>Sports</a>
+      <a href="browse.html?cat=Other"       class="cat-card"><span class="cat-card-icon">📦</span>Other</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="section-inner">
+    <div class="cta-box">
+      <div class="section-tag" style="margin:0 auto 18px">Get Started</div>
+      <h2 class="cta-title">Your item is <span style="-webkit-text-fill-color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text">one report away.</span></h2>
+      <p class="cta-sub">Join hundreds of VIT students who found their lost items through LostLink.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="report.html" class="btn-primary large">Report an Item Now</a>
+        <a href="browse.html" class="btn-outline large">Browse Items</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Lost<span class="accent">Link</span></div>
+      <p>VIT Vellore's official campus lost &amp; found network. Every item has a story — let's finish it.</p>
+      <div class="footer-dev">
+        <div class="footer-dev-avatar">VA</div>
+        <div style="width:1px;height:22px;background:var(--border2)"></div>
+        <div class="footer-dev-info">
+          <div class="footer-dev-name">Vinay A</div>
+          <div class="footer-dev-reg">24BCB0131 · LostLink v2</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a>
+      <a href="browse.html">Browse Items</a>
+      <a href="report.html">Report Item</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="claims.html">My Claims</a>
+    </div>
+    <div class="footer-col">
+      <h4>LostLink Desk</h4>
+      <p><span class="footer-link-icon">📍</span>Student Amenities Block, Ground Floor</p>
+      <p><span class="footer-link-icon">🕐</span>Mon–Sat, 9:00 AM – 6:00 PM</p>
+      <p><span class="footer-link-icon">✉️</span>lostlink@vit.ac.in</p>
+    </div>
+  </div>
+  <div class="footer-bottom" style="max-width:unset">
+    <span class="footer-copy">© 2025 LostLink · VIT Vellore. All rights reserved.</span>
+    <span class="footer-copy">Designed &amp; developed by Vinay A (24BCB0131)</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const items = getItems();
+  const stats = getStats();
+
+  // Hero mockup counters
+  animCount(document.getElementById('mLost'),     stats.lost);
+  animCount(document.getElementById('mFound'),    stats.found);
+  animCount(document.getElementById('mMatched'),  stats.matched);
+  animCount(document.getElementById('mResolved'), stats.resolved);
+  const prog = document.getElementById('heroProgress');
+  if (prog) {
+    const pct = stats.total > 0 ? Math.round((stats.matched / stats.total) * 100) : 0;
+    setTimeout(() => prog.style.width = pct + '%', 400);
+  }
+
+  // Stats bar
+  animCount(document.getElementById('statLost'),     stats.lost);
+  animCount(document.getElementById('statFound'),    stats.found);
+  animCount(document.getElementById('statMatched'),  stats.matched);
+  animCount(document.getElementById('statResolved'), stats.resolved);
+
+  // Hot feed
+  renderHotFeed(items);
+
+  // Hide extra CTA if logged in
+  const user = getUser();
+  if (user) {
+    const cta = document.getElementById('navCta');
+    if (cta) cta.style.display = 'none';
+  }
+});
+
+function renderHotFeed(items) {
+  const grid  = document.getElementById('hotGrid');
+  const empty = document.getElementById('hotEmpty');
+  const recent = [...items]
+    .filter(i => i.status !== 'resolved')
+    .sort((a,b) => {
+      // Urgent + matched first, then by time
+      const aScore = (a.urgent ? 2 : 0) + (a.matched ? 1 : 0);
+      const bScore = (b.urgent ? 2 : 0) + (b.matched ? 1 : 0);
+      if (bScore !== aScore) return bScore - aScore;
+      return b.timestamp - a.timestamp;
+    })
+    .slice(0, 6);
+
+  if (!recent.length) { empty.classList.remove('hidden'); return; }
+
+  grid.innerHTML = recent.map(item => `
+    <div class="item-card ${item.matched ? 'matched' : ''}" onclick="openItemModal('${item.id}')">
+      <div class="item-card-media">
+        ${item.image
+          ? `<img src="${item.image}" alt="${item.name}"/>`
+          : `<span style="font-size:42px;opacity:.7">${getCategoryIcon(item.category)}</span>`}
+        <div class="item-card-badges">
+          <span class="type-badge ${item.type}">${item.type === 'lost' ? '🔴 Lost' : '🟢 Found'}</span>
+          ${item.urgent ? '<span class="urgent-tag">🚨 Urgent</span>' : ''}
+          ${item.matched ? '<span class="match-badge">🔗 Matched</span>' : ''}
+        </div>
+      </div>
+      <div class="item-card-body">
+        <div class="item-card-name">${item.name}</div>
+        <div class="item-meta"><span class="ico">📍</span>${item.location}</div>
+        <div class="item-meta"><span class="ico">🏷</span>${item.category}</div>
+      </div>
+      <div class="item-card-footer">
+        <span class="item-meta">${timeAgo(item.timestamp)}</span>
+        <button class="card-action-btn">View →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Item Modal ────────────────────────────────────────────────
+function openItemModal(id) {
+  const item = getItemById(id);
+  if (!item) return;
+  const user = getUser();
+  const isOwn = user && item.reporterId === user.id;
+  const claims = getClaimsForItem(id);
+  const userClaim = user ? claims.find(c => c.claimantId === user.id) : null;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `
+    <div class="modal animate-modalIn" style="max-width:500px">
+      <div class="modal-hdr">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="type-badge ${item.type}">${item.type === 'lost' ? '🔴 Lost' : '🟢 Found'}</span>
+          ${item.matched ? `<span class="match-badge">🔗 ${item.matchScore}% Match</span>` : ''}
+          ${item.urgent ? '<span class="urgent-tag">🚨 Urgent</span>' : ''}
+        </div>
+        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+      </div>
+
+      <div class="modal-img">
+        ${item.image
+          ? `<img src="${item.image}" alt="${item.name}"/>`
+          : `<span class="modal-icon">${getCategoryIcon(item.category)}</span>`}
+      </div>
+
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:14px">${item.name}</h2>
+
+      <div class="detail-grid">
+        <div class="detail-cell">
+          <div class="detail-cell-label">Category</div>
+          <div class="detail-cell-value">${item.category}</div>
+        </div>
+        <div class="detail-cell">
+          <div class="detail-cell-label">Location</div>
+          <div class="detail-cell-value">${item.location}</div>
+        </div>
+        <div class="detail-cell">
+          <div class="detail-cell-label">Date</div>
+          <div class="detail-cell-value">${item.date}</div>
+        </div>
+        <div class="detail-cell">
+          <div class="detail-cell-label">Reported</div>
+          <div class="detail-cell-value">${timeAgo(item.timestamp)}</div>
+        </div>
+      </div>
+
+      <div style="padding:14px;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);margin-bottom:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2);font-weight:700;margin-bottom:6px">Description</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.7">${item.desc}</div>
+      </div>
+
+      ${!isOwn ? `
+      <div class="contact-box">
+        <h4><i class="fa-solid fa-address-card"></i> Exchange at LostLink Desk</h4>
+        <div class="contact-val">${item.contact}</div>
+        <small style="font-size:12px;color:var(--muted)">All exchanges must be verified at the LostLink Desk.</small>
+      </div>` : ''}
+
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        ${!isOwn && !userClaim && item.status === 'active' ? `
+          <button class="btn-primary flex-1" onclick="openClaimModal('${id}');this.closest('.modal-overlay').remove()">
+            <i class="fa-solid fa-hand"></i> Request to Claim
+          </button>` : ''}
+        ${userClaim ? `<div style="flex:1;padding:10px;background:var(--accent-dim);border:1px solid rgba(245,166,35,.25);border-radius:var(--r);text-align:center;font-size:13px;color:var(--accent);font-weight:600">Claim submitted — Status: <strong>${userClaim.status}</strong></div>` : ''}
+        ${isOwn ? `<a href="dashboard.html" class="btn-outline flex-1">Manage in Dashboard →</a>` : ''}
+        <button class="btn-outline" onclick="this.closest('.modal-overlay').remove()">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+// ── Claim Modal ───────────────────────────────────────────────
+function openClaimModal(itemId) {
+  const item = getItemById(itemId);
+  if (!item) return;
+  const user = getUser();
+  if (!user) {
+    showProfileSetup('claims.html');
+    return;
+  }
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.innerHTML = `
+    <div class="modal animate-modalIn" style="max-width:460px">
+      <div class="modal-hdr">
+        <span class="modal-title">Request to Claim</span>
+        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted2);margin-bottom:20px;line-height:1.7">
+        You're claiming: <strong style="color:var(--text)">${item.name}</strong>. Provide some identifying details to help the reporter verify your claim.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Why is this yours? <span class="req">*</span></label>
+        <textarea id="claimProof" class="form-textarea" rows="3" placeholder="Describe something specific about this item that only the owner would know (e.g. stickers, damage, contents inside)"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Contact <span class="req">*</span></label>
+        <input id="claimContact" class="form-input" placeholder="Phone / email" value="${user.contact || ''}" />
+      </div>
+      <button class="btn-primary btn-full" style="margin-top:8px" onclick="_submitClaim('${itemId}')">
+        Submit Claim Request
+      </button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+window._submitClaim = function(itemId) {
+  const proof   = document.getElementById('claimProof').value.trim();
+  const contact = document.getElementById('claimContact').value.trim();
+  if (!proof || !contact) { showToast('Please fill in all fields.', 'error'); return; }
+
+  const user = getUser();
+  const item = getItemById(itemId);
+  if (!item || !user) return;
+
+  const existing = getClaims().find(c => c.itemId === itemId && c.claimantId === user.id);
+  if (existing) { showToast('You already have a pending claim for this item.', 'warning'); return; }
+
+  const claim = {
+    id: generateId(),
+    itemId,
+    itemName: item.name,
+    itemCategory: item.category,
+    claimantId: user.id,
+    claimantName: user.name,
+    claimantReg: user.reg,
+    contact,
+    proof,
+    status: 'pending',
+    timestamp: Date.now(),
+  };
+  addClaim(claim);
+
+  // Notify item owner
+  addNotification({
+    type: 'claim',
+    title: 'New Claim Request',
+    message: `${user.name} (${user.reg}) has submitted a claim for your "${item.name}".`,
+    itemId,
+    icon: '🤝',
+  });
+
+  updateItem(itemId, { status: 'claimed' });
+  document.querySelector('.modal-overlay')?.remove();
+  showToast('Claim submitted! The reporter will review it.', 'success');
+};
+</script>
+</body>
+</html>

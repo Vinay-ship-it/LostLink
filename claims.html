@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>My Claims — LostLink</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-icon"><i class="fa-solid fa-link"></i></span>
+    <span class="logo-text">Lost<span class="accent">Link</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="browse.html">Browse</a></li>
+    <li><a href="report.html">Report</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="claims.html" class="active">My Claims</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="notif-btn" onclick="window.location.href='dashboard.html#notifications'">
+      <i class="fa-regular fa-bell"></i>
+      <span id="notifBadge">0</span>
+    </button>
+    <div id="navProfile" style="display:none" onclick="window.location.href='dashboard.html'">
+      <div class="nav-avatar" id="navInitials">?</div>
+      <span id="navName">You</span>
+    </div>
+    <div id="navLogin" style="display:none">
+      <button class="btn-ghost" onclick="showProfileSetup()">Sign In</button>
+    </div>
+    <div class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- ── PAGE HERO ─────────────────────────────────────────── -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="orb orb-purple" style="top:-15%;right:-5%;opacity:.35"></div>
+  <div class="page-hero-inner">
+    <h1 class="page-title">My <span style="-webkit-text-fill-color:transparent;background:var(--grad2);-webkit-background-clip:text;background-clip:text">Claims</span></h1>
+    <p class="page-sub">Track the status of all claim requests you've submitted, and review incoming claims on your reported items.</p>
+  </div>
+</section>
+
+<!-- ── CLAIMS CONTENT ─────────────────────────────────────── -->
+<div class="claims-wrap">
+
+  <!-- Guest prompt -->
+  <div id="guestPrompt" class="hidden" style="text-align:center;padding:60px 24px">
+    <div class="empty-icon">🔒</div>
+    <div class="empty-title">Set up your profile first</div>
+    <div class="empty-desc">You need a quick profile to track your claims. No password needed.</div>
+    <button class="btn-primary" onclick="showProfileSetup()">Set Up Profile</button>
+  </div>
+
+  <!-- Stats row (shown when logged in) -->
+  <div id="claimsContent" class="hidden">
+
+    <div class="dash-stats" style="margin-bottom:24px">
+      <div class="stat-card">
+        <div class="stat-icon">📤</div>
+        <div class="stat-value" id="statMyTotal">0</div>
+        <div class="stat-label">Claims Submitted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value" id="statPending" style="color:var(--amber)">0</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="statApproved" style="color:var(--green)">0</div>
+        <div class="stat-label">Approved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📩</div>
+        <div class="stat-value" id="statIncoming" style="color:var(--purple)">0</div>
+        <div class="stat-label">Incoming Claims</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="claims-tabs">
+      <button class="claims-tab active" id="tab-mine" onclick="switchTab('mine')">My Claims</button>
+      <button class="claims-tab" id="tab-incoming" onclick="switchTab('incoming')">
+        Incoming Claims <span id="incomingTabBadge" class="sidebar-badge hidden" style="position:static;display:none;margin-left:6px">0</span>
+      </button>
+    </div>
+
+    <!-- My Claims Tab -->
+    <div id="pane-mine">
+      <div id="mineContent"></div>
+    </div>
+
+    <!-- Incoming Tab -->
+    <div id="pane-incoming" class="hidden">
+      <div id="incomingContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── HOW CLAIMS WORK ────────────────────────────────────── -->
+<section class="section" style="background:var(--bg2);border-top:1px solid var(--border)">
+  <div class="section-inner">
+    <div class="section-hdr">
+      <div class="section-tag">Claim Process</div>
+      <h2 class="section-title">How the claim <span class="accent-grad">flow works</span></h2>
+    </div>
+    <div class="claim-timeline" style="max-width:700px;margin:0 auto 40px">
+      <div class="claim-step done">
+        <div class="claim-step-circle">1</div>
+        <div class="claim-step-label">Browse</div>
+      </div>
+      <div class="claim-connector done"></div>
+      <div class="claim-step done">
+        <div class="claim-step-circle">2</div>
+        <div class="claim-step-label">Submit Claim</div>
+      </div>
+      <div class="claim-connector"></div>
+      <div class="claim-step active">
+        <div class="claim-step-circle">3</div>
+        <div class="claim-step-label">Review</div>
+      </div>
+      <div class="claim-connector"></div>
+      <div class="claim-step">
+        <div class="claim-step-circle">4</div>
+        <div class="claim-step-label">Exchange</div>
+      </div>
+    </div>
+    <div class="steps-grid" style="max-width:700px;margin:0 auto">
+      <div class="step-card">
+        <div class="step-num-bg">01</div>
+        <div class="step-num">01</div>
+        <div class="step-title">Find a Match</div>
+        <div class="step-desc">Browse items and find one you believe is yours. Check the match confidence score and description carefully.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">02</div>
+        <div class="step-num">02</div>
+        <div class="step-title">Submit Proof</div>
+        <div class="step-desc">Submit a claim with identifying details only the true owner would know — stickers, damage, contents inside, etc.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">03</div>
+        <div class="step-num">03</div>
+        <div class="step-title">Reporter Decides</div>
+        <div class="step-desc">The person who reported the item reviews your proof. They can approve or reject the claim from their dashboard.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num-bg">04</div>
+        <div class="step-num">04</div>
+        <div class="step-title">Collect at Desk</div>
+        <div class="step-desc">Once approved, both parties meet at the LostLink desk with their VIT ID for a verified, safe handover.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Lost<span class="accent">Link</span></div>
+      <p>VIT Vellore's campus lost &amp; found network.</p>
+      <div class="footer-dev">
+        <div class="footer-dev-avatar">VA</div>
+        <div style="width:1px;height:22px;background:var(--border2)"></div>
+        <div class="footer-dev-info">
+          <div class="footer-dev-name">Vinay A</div>
+          <div class="footer-dev-reg">24BCB0131 · LostLink v2</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a>
+      <a href="browse.html">Browse Items</a>
+      <a href="report.html">Report Item</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="footer-col">
+      <h4>LostLink Desk</h4>
+      <p>📍 Student Amenities Block, GF</p>
+      <p>🕐 Mon–Sat, 9:00 AM – 6:00 PM</p>
+      <p>✉️ lostlink@vit.ac.in</p>
+    </div>
+  </div>
+  <div class="footer-bottom" style="max-width:unset">
+    <span class="footer-copy">© 2025 LostLink · VIT Vellore</span>
+    <span class="footer-copy">Designed by Vinay A (24BCB0131)</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let currentTab = 'mine';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const user = getUser();
+  if (!user) {
+    document.getElementById('guestPrompt').classList.remove('hidden');
+  } else {
+    document.getElementById('claimsContent').classList.remove('hidden');
+    loadAll();
+  }
+});
+
+function loadAll() {
+  const user = getUser();
+  if (!user) return;
+
+  runMatchingEngine();
+
+  const mine     = getClaimsByUser(user.id);
+  const incoming = getClaimsOnMyItems(user.id);
+  const pending  = incoming.filter(c => c.status === 'pending');
+
+  // Stats
+  document.getElementById('statMyTotal').textContent  = mine.length;
+  document.getElementById('statPending').textContent  = mine.filter(c=>c.status==='pending').length;
+  document.getElementById('statApproved').textContent = mine.filter(c=>c.status==='approved').length;
+  document.getElementById('statIncoming').textContent = incoming.length;
+
+  // Incoming badge
+  const badge = document.getElementById('incomingTabBadge');
+  if (pending.length > 0) { badge.textContent = pending.length; badge.style.display = 'inline-flex'; badge.classList.remove('hidden'); }
+
+  renderMine(mine);
+  renderIncoming(incoming);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-mine').classList.toggle('active', tab === 'mine');
+  document.getElementById('tab-incoming').classList.toggle('active', tab === 'incoming');
+  document.getElementById('pane-mine').classList.toggle('hidden', tab !== 'mine');
+  document.getElementById('pane-incoming').classList.toggle('hidden', tab !== 'incoming');
+}
+
+// ─── My Claims ────────────────────────────────────────────────
+function renderMine(claims) {
+  const el = document.getElementById('mineContent');
+  if (!claims.length) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🤝</div>
+        <div class="empty-title">No claims submitted yet</div>
+        <div class="empty-desc">Browse found items and submit a claim if you recognise something that belongs to you.</div>
+        <a href="browse.html" class="btn-primary">Browse Found Items</a>
+      </div>`;
+    return;
+  }
+
+  const statusInfo = {
+    pending:  { color:'var(--amber)',  bg:'rgba(251,191,36,.1)',  icon:'⏳', label:'Pending' },
+    approved: { color:'var(--green)',  bg:'rgba(16,185,129,.1)',  icon:'✅', label:'Approved' },
+    rejected: { color:'var(--red)',    bg:'rgba(248,113,113,.1)', icon:'❌', label:'Rejected' },
+    resolved: { color:'var(--cyan)',   bg:'rgba(0,212,255,.1)',   icon:'🎉', label:'Resolved' },
+  };
+
+  el.innerHTML = `
+    <div style="font-size:13.5px;color:var(--muted2);margin-bottom:16px">${claims.length} claim${claims.length!==1?'s':''}</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${claims.sort((a,b)=>b.timestamp-a.timestamp).map(c => {
+        const item = getItemById(c.itemId);
+        const si   = statusInfo[c.status] || statusInfo.pending;
+        const steps = ['pending','approved','resolved'];
+        return `
+        <div class="claim-card">
+          <div class="claim-card-icon">${getCategoryIcon(c.itemCategory||'Other')}</div>
+          <div class="claim-card-body" style="flex:1">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+              <div>
+                <div class="claim-card-title">${c.itemName}</div>
+                <div class="claim-card-meta">Submitted ${timeAgo(c.timestamp)} ${item ? `· ${item.location}` : ''}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:${si.bg};color:${si.color}">
+                ${si.icon} ${si.label}
+              </div>
+            </div>
+
+            <!-- Status timeline mini -->
+            <div style="display:flex;align-items:center;gap:0;margin-bottom:12px">
+              ${steps.map((s,i) => {
+                const done = steps.indexOf(c.status) >= i;
+                const active = c.status === s;
+                return `
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+                    <div style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+                      border:2px solid ${done?si.color:'var(--border2)'};
+                      color:${done?si.color:'var(--muted)'};
+                      background:${active?si.bg:'var(--bg3)'}">
+                      ${i+1}
+                    </div>
+                    <span style="font-size:9px;color:${done?si.color:'var(--muted)'};text-transform:uppercase;letter-spacing:.05em;font-weight:600">${s}</span>
+                  </div>
+                  ${i<steps.length-1 ? `<div style="flex:1;height:2px;background:${steps.indexOf(c.status)>i?si.color:'var(--border)'};margin:0 2px;margin-bottom:14px;max-width:50px"></div>` : ''}`;
+              }).join('')}
+            </div>
+
+            ${c.status === 'approved' ? `
+            <div style="padding:10px 14px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:var(--r);font-size:13px;color:var(--green);font-weight:500">
+              🎉 Approved! Visit the LostLink desk with your VIT ID to collect your item.
+              <div style="font-size:12px;margin-top:4px;color:var(--muted2)">📍 Student Amenities Block, GF · Mon–Sat 9AM–6PM</div>
+            </div>` : ''}
+            ${c.status === 'rejected' ? `
+            <div style="padding:10px 14px;background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);border-radius:var(--r);font-size:13px;color:var(--red)">
+              Your claim was not approved this time. You may try browsing for similar items.
+              <div style="margin-top:8px"><a href="browse.html" class="btn-ghost-sm">Browse Again →</a></div>
+            </div>` : ''}
+            ${c.status === 'pending' ? `
+            <div style="padding:10px 14px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);border-radius:var(--r);font-size:13px;color:var(--amber)">
+              ⏳ Waiting for the reporter to review your claim. You'll be notified when they respond.
+            </div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ─── Incoming Claims ──────────────────────────────────────────
+function renderIncoming(claims) {
+  const el = document.getElementById('incomingContent');
+  if (!claims.length) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📩</div>
+        <div class="empty-title">No incoming claims</div>
+        <div class="empty-desc">When someone submits a claim on one of your reported items, you'll see it here to review.</div>
+        <a href="report.html" class="btn-primary">Report an Item</a>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="font-size:13.5px;color:var(--muted2);margin-bottom:16px">${claims.length} claim${claims.length!==1?'s':''} on your items</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${claims.sort((a,b)=> {
+        // Pending first, then by time
+        if (a.status==='pending' && b.status!=='pending') return -1;
+        if (b.status==='pending' && a.status!=='pending') return 1;
+        return b.timestamp - a.timestamp;
+      }).map(c => {
+        const item   = getItemById(c.itemId);
+        const isPending = c.status === 'pending';
+        return `
+        <div class="claim-card" style="${isPending?'border-color:rgba(245,166,35,.25);background:rgba(245,166,35,.025)':''}">
+          <div class="claim-card-icon">${getCategoryIcon(c.itemCategory||'Other')}</div>
+          <div class="claim-card-body" style="flex:1">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <div>
+                <div style="font-size:15px;font-weight:700">${c.claimantName}</div>
+                <div style="font-size:12px;color:var(--muted2)">${c.claimantReg} · ${timeAgo(c.timestamp)}</div>
+              </div>
+              <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;background:${
+                c.status==='pending'?'rgba(251,191,36,.1)':c.status==='approved'?'rgba(16,185,129,.1)':'rgba(248,113,113,.1)'
+              };color:${
+                c.status==='pending'?'var(--amber)':c.status==='approved'?'var(--green)':'var(--red)'
+              }">
+                ${c.status==='pending'?'⏳ Pending':c.status==='approved'?'✅ Approved':'❌ Rejected'}
+              </span>
+            </div>
+
+            <div style="margin-bottom:10px">
+              <span style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700">Claims item: </span>
+              <span style="font-size:13.5px;font-weight:700;color:var(--accent)">${c.itemName}</span>
+              ${item ? ` <span style="font-size:12px;color:var(--muted2)">· ${item.location}</span>` : ''}
+            </div>
+
+            <div style="padding:12px 14px;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);margin-bottom:12px">
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted2);font-weight:700;margin-bottom:5px">Their proof</div>
+              <div style="font-size:13.5px;color:var(--text);line-height:1.7">${c.proof}</div>
+            </div>
+
+            <div style="font-size:13px;margin-bottom:${isPending?'12px':'0'}">
+              <span style="color:var(--muted2)">Contact: </span>
+              <strong style="color:var(--text)">${c.contact}</strong>
+            </div>
+
+            ${isPending ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-approve" onclick="_approve('${c.id}')">
+                <i class="fa-solid fa-check"></i> Approve &amp; Schedule Pickup
+              </button>
+              <button class="btn-reject" onclick="_reject('${c.id}')">
+                <i class="fa-solid fa-xmark"></i> Reject Claim
+              </button>
+            </div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+window._approve = function(cid) {
+  const claim = getClaimById(cid);
+  if (!claim) return;
+  updateClaim(cid, { status: 'approved' });
+  updateItem(claim.itemId, { status: 'resolved' });
+  getClaims().filter(c => c.itemId === claim.itemId && c.id !== cid && c.status === 'pending').forEach(c => updateClaim(c.id, { status: 'rejected' }));
+  addNotification({ type:'approve', title:'Claim Approved', message:`You approved ${claim.claimantName}'s claim for "${claim.itemName}".`, icon:'✅', itemId: claim.itemId });
+  showToast('Claim approved! Direct them to the LostLink desk.', 'success');
+  loadAll();
+};
+
+window._reject = function(cid) {
+  const claim = getClaimById(cid);
+  if (!claim) return;
+  updateClaim(cid, { status: 'rejected' });
+  updateItem(claim.itemId, { status: 'active' });
+  addNotification({ type:'reject', title:'Claim Rejected', message:`You rejected a claim for "${claim.itemName}".`, icon:'❌', itemId: claim.itemId });
+  showToast('Claim rejected.', 'info');
+  loadAll();
+};
+</script>
+</body>
+</html>

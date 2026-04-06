@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Report Item — LostLink</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <span class="logo-icon"><i class="fa-solid fa-link"></i></span>
+    <span class="logo-text">Lost<span class="accent">Link</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="browse.html">Browse</a></li>
+    <li><a href="report.html" class="active">Report</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="claims.html">My Claims</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="notif-btn" onclick="window.location.href='dashboard.html#notifications'">
+      <i class="fa-regular fa-bell"></i>
+      <span id="notifBadge">0</span>
+    </button>
+    <div id="navProfile" style="display:none" onclick="window.location.href='dashboard.html'">
+      <div class="nav-avatar" id="navInitials">?</div>
+      <span id="navName">You</span>
+    </div>
+    <div id="navLogin" style="display:none">
+      <button class="btn-ghost" onclick="showProfileSetup()">Sign In</button>
+    </div>
+    <div class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- ── PAGE HERO ─────────────────────────────────────────── -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="orb orb-purple" style="top:-10%;right:-5%;opacity:.3"></div>
+  <div class="page-hero-inner">
+    <h1 class="page-title">Report an <span style="-webkit-text-fill-color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text">Item</span></h1>
+    <p class="page-sub">Fill in the details below. Our matching engine will immediately scan for potential counterparts.</p>
+  </div>
+</section>
+
+<!-- ── FORM ───────────────────────────────────────────────── -->
+<section class="form-section">
+  <div class="form-container">
+
+    <!-- Form card (visible initially) -->
+    <div id="formCard" class="form-card">
+
+      <!-- Type Toggle -->
+      <div style="margin-bottom:22px">
+        <div class="form-label">I am reporting that I…</div>
+        <div class="type-toggle">
+          <button class="toggle-btn active lost" id="btnLost" onclick="setType('lost')">
+            <i class="fa-solid fa-circle-xmark"></i> Lost Something
+          </button>
+          <button class="toggle-btn found" id="btnFound" onclick="setType('found')">
+            <i class="fa-solid fa-circle-check"></i> Found Something
+          </button>
+        </div>
+        <input type="hidden" id="itemType" value="lost"/>
+      </div>
+
+      <!-- Match Preview -->
+      <div id="matchPreview" class="match-preview-box hidden">
+        <div class="match-preview-hdr">
+          <i class="fa-solid fa-bolt"></i>
+          Potential Matches Found! <span id="matchCount" style="font-weight:400;color:var(--muted2)"></span>
+        </div>
+        <div id="matchList"></div>
+        <a href="browse.html" style="font-size:12px;color:var(--muted2);display:inline-block;margin-top:8px">View all matches in Browse →</a>
+      </div>
+
+      <!-- Two-col form grid -->
+      <div class="form-grid">
+
+        <!-- Left Column -->
+        <div>
+          <div class="form-group">
+            <label class="form-label">Item Name <span class="req">*</span></label>
+            <input type="text" id="itemName" class="form-input" placeholder="e.g. Black iPhone 14, Blue Backpack"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category <span class="req">*</span></label>
+            <select id="itemCategory" class="form-select">
+              <option value="">Select a category</option>
+              <option value="Electronics">💻 Electronics</option>
+              <option value="ID/Cards">🪪 ID / Cards</option>
+              <option value="Keys">🔑 Keys</option>
+              <option value="Clothing">👕 Clothing</option>
+              <option value="Bags">🎒 Bags</option>
+              <option value="Books">📚 Books</option>
+              <option value="Accessories">⌚ Accessories</option>
+              <option value="Sports">⚽ Sports</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Location <span class="req">*</span></label>
+            <select id="itemLocationPick" class="form-select" onchange="syncLocationInput()">
+              <option value="">Select a campus location</option>
+              <optgroup label="Academic Blocks">
+                <option>SJT Building</option>
+                <option>TT Building (Tech Tower)</option>
+                <option>GDN Block</option>
+                <option>MB Block</option>
+                <option>FMB Block</option>
+                <option>Viswam Auditorium</option>
+                <option>Lab Block A</option>
+                <option>Lab Block B</option>
+                <option>Lab Block C</option>
+              </optgroup>
+              <optgroup label="Food & Leisure">
+                <option>Main Canteen</option>
+                <option>GDN Cafeteria</option>
+                <option>Food Court</option>
+                <option>Dominos (Campus)</option>
+              </optgroup>
+              <optgroup label="Others">
+                <option>Main Library</option>
+                <option>Sports Complex</option>
+                <option>Gym Area</option>
+                <option>Hostel Area</option>
+                <option>Bus Stop / Gate</option>
+                <option>Student Amenities Block</option>
+              </optgroup>
+            </select>
+            <input type="text" id="itemLocation" class="form-input" style="margin-top:6px" placeholder="Or type a specific location…"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date Lost / Found <span class="req">*</span></label>
+            <input type="date" id="itemDate" class="form-input"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Contact <span class="req">*</span></label>
+            <input type="text" id="itemContact" class="form-input" placeholder="email@vit.ac.in or 98XXXXXXXX"/>
+            <div class="form-hint">Only shared with verified claimants. Not public.</div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="form-group">
+            <label class="form-label">Description <span class="req">*</span></label>
+            <textarea id="itemDesc" class="form-textarea" rows="5" placeholder="Describe the item — color, brand, distinguishing marks, what was inside, etc. More detail = better matches."></textarea>
+            <div style="text-align:right;margin-top:4px">
+              <span id="descCount" style="font-size:11px;color:var(--muted)">0 / 500</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Item Photo <span style="color:var(--muted);font-weight:400">(optional, recommended)</span></label>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('itemImage').click()">
+              <div class="upload-zone-icon">📷</div>
+              <p>Click to upload a photo</p>
+              <small>PNG, JPG, WEBP up to 5 MB</small>
+              <input type="file" id="itemImage" accept="image/*" hidden onchange="handleImageUpload(event)"/>
+            </div>
+            <div class="img-preview hidden" id="imgPreview">
+              <img id="previewImg" src="" alt="Preview"/>
+              <button class="remove-img-btn" onclick="removeImage()">×</button>
+            </div>
+          </div>
+
+          <!-- Urgency toggle -->
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <div class="toggle-switch" onclick="toggleUrgent()" id="urgentToggle">
+              <div class="toggle-track" id="urgentTrack">
+                <div class="toggle-thumb"></div>
+              </div>
+              <div>
+                <div class="toggle-label">Mark as Urgent</div>
+                <div class="toggle-desc" style="font-size:11.5px;color:var(--muted2)">Higher visibility in feeds &amp; search</div>
+              </div>
+              <span class="urgent-tag" id="urgentBadge" style="display:none;margin-left:auto">🚨 URGENT</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--border)">
+        <button class="btn-primary large flex-1" onclick="submitReport()">
+          <i class="fa-solid fa-paper-plane"></i> Submit Report
+        </button>
+        <button class="btn-outline large" onclick="resetForm()">
+          <i class="fa-solid fa-rotate-left"></i> Clear
+        </button>
+      </div>
+
+    </div><!-- /formCard -->
+
+    <!-- Success card (hidden initially) -->
+    <div id="successCard" class="success-card hidden">
+      <div class="success-icon">✅</div>
+      <h2 class="success-title">Report Submitted!</h2>
+      <p class="success-sub" id="successMsg">Your item has been added to the LostLink feed. We'll alert you when a match is found.</p>
+      <div id="matchAlert" class="hidden" style="padding:14px;background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.25);border-radius:var(--r);margin-bottom:20px;text-align:left">
+        <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px">🔗 Potential Match Already Found!</div>
+        <div id="matchAlertBody" style="font-size:13px;color:var(--muted2)"></div>
+        <a href="browse.html" class="btn-primary" style="margin-top:10px;padding:8px 18px;font-size:13px">View Matches →</a>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="browse.html" class="btn-primary large">Browse All Items</a>
+        <a href="dashboard.html" class="btn-outline large">View Dashboard</a>
+        <button class="btn-ghost-sm" style="padding:10px 18px" onclick="startAgain()">Report Another</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Lost<span class="accent">Link</span></div>
+      <p>VIT Vellore's campus lost &amp; found network.</p>
+      <div class="footer-dev">
+        <div class="footer-dev-avatar">VA</div>
+        <div style="width:1px;height:22px;background:var(--border2)"></div>
+        <div class="footer-dev-info">
+          <div class="footer-dev-name">Vinay A</div>
+          <div class="footer-dev-reg">24BCB0131 · LostLink v2</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a>
+      <a href="browse.html">Browse Items</a>
+      <a href="report.html">Report Item</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="footer-col">
+      <h4>LostLink Desk</h4>
+      <p>📍 Student Amenities Block, GF</p>
+      <p>🕐 Mon–Sat, 9:00 AM – 6:00 PM</p>
+      <p>✉️ lostlink@vit.ac.in</p>
+    </div>
+  </div>
+  <div class="footer-bottom" style="max-width:unset">
+    <span class="footer-copy">© 2025 LostLink · VIT Vellore</span>
+    <span class="footer-copy">Designed by Vinay A (24BCB0131)</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let isUrgent = false;
+let imgData  = null;
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('itemDate').valueAsDate = new Date();
+
+  // Pre-fill contact from profile
+  const user = getUser();
+  if (user && user.contact) document.getElementById('itemContact').value = user.contact;
+
+  // Description counter
+  document.getElementById('itemDesc').addEventListener('input', function() {
+    document.getElementById('descCount').textContent = `${this.value.length} / 500`;
+    if (this.value.length > 500) this.value = this.value.slice(0,500);
+  });
+
+  // Live match check
+  document.getElementById('itemName').addEventListener('input', checkMatches);
+  document.getElementById('itemCategory').addEventListener('change', checkMatches);
+  document.getElementById('itemType').addEventListener('change', checkMatches);
+});
+
+function setType(t) {
+  document.getElementById('itemType').value = t;
+  document.getElementById('btnLost').classList.toggle('active', t === 'lost');
+  document.getElementById('btnFound').classList.toggle('active', t === 'found');
+  document.getElementById('btnLost').classList.toggle('lost', true);
+  document.getElementById('btnFound').classList.toggle('found', true);
+  checkMatches();
+}
+
+function syncLocationInput() {
+  const sel = document.getElementById('itemLocationPick').value;
+  if (sel) document.getElementById('itemLocation').value = sel;
+}
+
+function toggleUrgent() {
+  isUrgent = !isUrgent;
+  document.getElementById('urgentTrack').classList.toggle('on', isUrgent);
+  document.getElementById('urgentBadge').style.display = isUrgent ? 'inline-flex' : 'none';
+}
+
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('Image must be under 5 MB.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    imgData = ev.target.result;
+    document.getElementById('previewImg').src = imgData;
+    document.getElementById('uploadZone').classList.add('hidden');
+    document.getElementById('imgPreview').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  imgData = null;
+  document.getElementById('previewImg').src = '';
+  document.getElementById('itemImage').value = '';
+  document.getElementById('imgPreview').classList.add('hidden');
+  document.getElementById('uploadZone').classList.remove('hidden');
+}
+
+function checkMatches() {
+  const type     = document.getElementById('itemType').value;
+  const category = document.getElementById('itemCategory').value;
+  const name     = document.getElementById('itemName').value.trim();
+  if (!category && !name) {
+    document.getElementById('matchPreview').classList.add('hidden');
+    return;
+  }
+  const oppositeType = type === 'lost' ? 'found' : 'lost';
+  const matches = getItems().filter(i => {
+    if (i.type !== oppositeType || i.status === 'resolved') return false;
+    const catMatch  = category && i.category === category;
+    const nameMatch = name && (i.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(i.name.toLowerCase().split(' ')[0]));
+    return catMatch || nameMatch;
+  });
+  const preview = document.getElementById('matchPreview');
+  const list    = document.getElementById('matchList');
+  const count   = document.getElementById('matchCount');
+  if (matches.length > 0) {
+    count.textContent = `(${matches.length} found)`;
+    preview.classList.remove('hidden');
+    list.innerHTML = matches.slice(0,3).map(m => {
+      const score = getMatchScore({type,category,name,location:'',desc:'',timestamp:Date.now()}, m);
+      return `
+      <div class="match-item">
+        <span class="match-item-icon">${getCategoryIcon(m.category)}</span>
+        <div class="match-item-info">
+          <div class="match-item-name">${m.name}</div>
+          <div class="match-item-meta">${m.location} · ${timeAgo(m.timestamp)}</div>
+        </div>
+        <span class="confidence-pill">${score > 0 ? score : '~40'}%</span>
+      </div>`;
+    }).join('');
+  } else {
+    preview.classList.add('hidden');
+  }
+}
+
+function submitReport() {
+  const user = getUser();
+  if (!user) {
+    showProfileSetup('report.html');
+    return;
+  }
+
+  const name     = document.getElementById('itemName').value.trim();
+  const category = document.getElementById('itemCategory').value;
+  const location = document.getElementById('itemLocation').value.trim();
+  const contact  = document.getElementById('itemContact').value.trim();
+  const desc     = document.getElementById('itemDesc').value.trim();
+  const date     = document.getElementById('itemDate').value;
+  const type     = document.getElementById('itemType').value;
+
+  if (!name)     { showToast('Item name is required.', 'error');       document.getElementById('itemName').focus(); return; }
+  if (!category) { showToast('Please select a category.', 'error');                                                return; }
+  if (!location) { showToast('Location is required.', 'error');        document.getElementById('itemLocation').focus(); return; }
+  if (!contact)  { showToast('Contact info is required.', 'error');    document.getElementById('itemContact').focus(); return; }
+  if (!desc)     { showToast('Please add a description.', 'error');    document.getElementById('itemDesc').focus(); return; }
+  if (!date)     { showToast('Date is required.', 'error');                                                         return; }
+
+  const item = {
+    id: generateId(),
+    name, category, location, contact, desc, date, type,
+    urgent: isUrgent,
+    image: imgData,
+    timestamp: Date.now(),
+    matched: false, matchScore: 0, matchId: null,
+    status: 'active',
+    reporterId: user.id,
+  };
+
+  saveItem(item);
+  runMatchingEngine();
+
+  // Check if a match was immediately found
+  const saved = getItemById(item.id);
+  const hasMatch = saved && saved.matched;
+
+  // Show success
+  document.getElementById('formCard').classList.add('hidden');
+  document.getElementById('successCard').classList.remove('hidden');
+  document.getElementById('successMsg').textContent =
+    `Your ${type} item "${name}" is now live on the campus feed${isUrgent ? ' (marked Urgent)' : ''}.`;
+
+  if (hasMatch) {
+    const matchItem = getItemById(saved.matchId);
+    document.getElementById('matchAlert').classList.remove('hidden');
+    document.getElementById('matchAlertBody').innerHTML = matchItem
+      ? `We found a possible match: <strong>${matchItem.name}</strong> · ${matchItem.location} · ${saved.matchScore}% confidence.`
+      : 'A match has been flagged — check Browse for details.';
+  }
+
+  showToast(`${type === 'lost' ? '🔴 Lost' : '🟢 Found'} item reported!`, 'success');
+}
+
+function resetForm() {
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemCategory').value = '';
+  document.getElementById('itemLocation').value = '';
+  document.getElementById('itemLocationPick').value = '';
+  document.getElementById('itemDesc').value = '';
+  document.getElementById('itemContact').value = getUser()?.contact || '';
+  document.getElementById('itemDate').valueAsDate = new Date();
+  document.getElementById('matchPreview').classList.add('hidden');
+  document.getElementById('descCount').textContent = '0 / 500';
+  isUrgent = false;
+  document.getElementById('urgentTrack').classList.remove('on');
+  document.getElementById('urgentBadge').style.display = 'none';
+  removeImage();
+}
+
+function startAgain() {
+  document.getElementById('successCard').classList.add('hidden');
+  document.getElementById('matchAlert').classList.add('hidden');
+  document.getElementById('formCard').classList.remove('hidden');
+  resetForm();
+}
+</script>
+</body>
+</html>
